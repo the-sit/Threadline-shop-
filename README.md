@@ -14,6 +14,29 @@ inventory/stock, expenses (money usage), and profit reports.
 | **Reports** | This Month / Last 30 Days / All Time — revenue, cost of goods, gross profit, expenses, net profit, profit margin, daily performance, category performance, top products. Export any data as CSV |
 | **Settings** | Shop name, currency, low-stock threshold, database connection fields, JSON backup export, demo data reset |
 
+## Mobile experience
+
+On phones the sidebar is replaced by a floating **iOS-style glass navigation bar**
+that sits above the content:
+
+- Frosted-glass pill (`backdrop-filter: blur + saturate`), hairline highlight and soft drop shadow
+- Five tabs — **Home · Sell · Stock · Expenses · Reports** — each with its own gradient tint from the shop palette
+- The active tab lifts into a white circle that pops out of the bar, while the glass is masked so a matching notch opens around it (the notch slides between tabs)
+- Stock tab carries a low-stock badge that rides onto the active orb
+- **Settings** stays one tap away on the avatar in the top bar (it gets an accent ring while you're on that page)
+- Safe-area aware (`env(safe-area-inset-*)`) so it clears the iPhone home indicator, and 16px form fields so iOS Safari never zoom-jumps on focus
+
+Breakpoints:
+
+| Width | Layout |
+|---|---|
+| > 1100px | Sidebar + full desktop grids |
+| 861–1100px | Sidebar, single-column content grids |
+| ≤ 860px | Sidebar hidden, glass bottom nav appears, 2-up KPI tiles, scrollable tables |
+| ≤ 560px | Tighter padding, smaller orb/bar, page subtitle hidden |
+| ≤ 400px | Compact bar (60px), smallest labels |
+| Landscape ≤ 900×520px | Shorter bar so the nav never eats the viewport |
+
 ## How the calculations work
 
 - **Revenue** = sum of all sale totals
