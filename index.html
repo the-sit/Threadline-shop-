@@ -3,10 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#FAF6F0">
+<meta name="description" content="Zuri Boutique Shop Manager — dashboard, point of sale, inventory, expenses and profit reports for your clothing shop.">
+<meta name="theme-color" content="#FAF6F0" id="themeColorMeta">
+<meta name="color-scheme" content="light dark">
+
+<!-- Installable app (PWA) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zuri Shop">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="Zuri Shop">
+<meta name="format-detection" content="telephone=no">
 <title>Zuri Boutique — Shop Manager</title>
+<script>
+/* Resolve Auto / Light / Dark before the first paint so there is never a flash */
+(function(){
+  try{
+    var pref = localStorage.getItem('zuri_theme_v1') || 'auto';
+    var dark = pref === 'dark' || (pref !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var el = document.documentElement;
+    el.setAttribute('data-theme', dark ? 'dark' : 'light');
+    el.style.colorScheme = dark ? 'dark' : 'light';
+    var m = document.getElementById('themeColorMeta');
+    if (m) m.setAttribute('content', dark ? '#070F1B' : '#FAF6F0');
+  }catch(e){}
+})();
+</script>
 <style>
   :root{
     --bg:#FAF6F0; --surface:#FFFFFF; --ink:#211A15; --muted:#8B7F72;
@@ -15,8 +41,69 @@
     --danger:#C0392B; --danger-soft:#FBEAE7; --ok:#4E7A3A; --ok-soft:#EDF3E4;
     --warn:#B07D1E; --warn-soft:#FBF3DC;
     --border:#EDE4D8; --sidebar:#211A15; --sidebar-2:#2C231C;
+    --blue-soft:#E8EEF4; --neutral-soft:#F1EAE0; --neutral-ink:#7A6C5C;
+    --topbar-bg:rgba(250,246,240,.88);
+    --chart-grid:#EFE6D8; --chart-label:#A99B87; --chart-bar:#BC5B34; --chart-bar-hover:#A34A28; --chart-ink:#211A15;
+    --cat-1:#BC5B34; --cat-2:#7A8B5C; --cat-3:#D9A441; --cat-4:#5B7B9A; --cat-5:#8A5A7D; --cat-6:#B08968; --cat-7:#4E7A3A; --cat-8:#C97B5A;
+    /* liquid-glass tokens (overridden wholesale in dark mode) */
+    --glass-bg-1:rgba(255,255,255,.58); --glass-bg-2:rgba(255,251,246,.40);
+    --glass-border:rgba(255,255,255,.78);
+    --glass-sheen:rgba(255,255,255,.85);
+    --glass-ring:rgba(255,255,255,.72);
+    --glass-grain:.05;
+    --glass-shadow:0 18px 46px rgba(33,26,21,.26), 0 3px 10px rgba(33,26,21,.10);
+    --mnav-label:#8B7F72;
+    --mnav-orb-1:#FFFFFF; --mnav-orb-2:#FFF3E8; --mnav-orb-border:rgba(255,255,255,.98);
     --radius:16px; --shadow:0 2px 10px rgba(33,26,21,.05), 0 10px 30px rgba(33,26,21,.05);
   }
+
+  /* ---------- Deep-blue dark theme ---------- */
+  :root[data-theme="dark"]{
+    --bg:#070F1B; --surface:#0D1A2B; --ink:#EAF0F8; --muted:#8DA1BC;
+    --accent:#E2794F; --accent-dark:#F39569; --accent-soft:#22374E;
+    --sage:#8FA76C; --gold:#E3B663; --blue:#7FA8D8; --plum:#B27EA1;
+    --danger:#E5644F; --danger-soft:#3A1F1E; --ok:#82B55F; --ok-soft:#16281F;
+    --warn:#E3B663; --warn-soft:#2E2A18;
+    --border:#1B2E45; --sidebar:#050C15; --sidebar-2:#0C1826;
+    --blue-soft:#152B45; --neutral-soft:#152538; --neutral-ink:#9FB3CB;
+    --shadow:0 2px 10px rgba(0,0,0,.5), 0 12px 34px rgba(0,0,0,.42);
+    --topbar-bg:rgba(7,15,27,.84);
+    --chart-grid:#17293F; --chart-label:#8497B1; --chart-bar:#E2794F; --chart-bar-hover:#F39569; --chart-ink:#EAF0F8;
+    --cat-1:#E2794F; --cat-2:#8FA76C; --cat-3:#E3B663; --cat-4:#7FA8D8; --cat-5:#B27EA1; --cat-6:#C9A184; --cat-7:#6FAE8A; --cat-8:#D98E6A;
+    --glass-bg-1:rgba(44,74,114,.50); --glass-bg-2:rgba(9,19,33,.62);
+    --glass-border:rgba(150,190,245,.30);
+    --glass-sheen:rgba(190,220,255,.50);
+    --glass-ring:rgba(165,205,255,.45);
+    --glass-grain:.07;
+    --glass-shadow:0 20px 50px rgba(0,0,0,.62), 0 4px 12px rgba(0,0,0,.42);
+    --mnav-label:#8FA3BE;
+    --mnav-orb-1:#2E4A6D; --mnav-orb-2:#16263D; --mnav-orb-border:rgba(170,205,255,.42);
+  }
+  /* dark-mode fixes for the few colours that were hard-coded for the light UI */
+  :root[data-theme="dark"] tbody tr:hover{background:#122135}
+  :root[data-theme="dark"] td{border-bottom-color:#17293F}
+  :root[data-theme="dark"] .badge-neutral{background:#152538; color:#9FB3CB}
+  :root[data-theme="dark"] .tabs, :root[data-theme="dark"] .seg, :root[data-theme="dark"] .flow-bar{background:#152538}
+  :root[data-theme="dark"] .chip.active{background:var(--accent); border-color:var(--accent); color:#fff}
+  :root[data-theme="dark"] .btn-ghost:hover{background:#122135; border-color:#27405C}
+  :root[data-theme="dark"] .icon-btn:hover{border-color:#27405C}
+  :root[data-theme="dark"] .note-box{border-color:#2A4060; color:#BFD2E6}
+  :root[data-theme="dark"] .modal-overlay{background:rgba(3,8,16,.74)}
+  :root[data-theme="dark"] .chart-tooltip{background:#0A1728; color:#EAF0F8}
+  :root[data-theme="dark"] .toast{background:#16283F; color:#EAF0F8; box-shadow:0 12px 30px rgba(0,0,0,.6)}
+  :root[data-theme="dark"] .avatar{background:#16283F; color:#DCE8F6}
+  :root[data-theme="dark"] .rank{background:#243A55; color:#F39569}
+  :root[data-theme="dark"] .field label{color:#A9BBD2}
+  :root[data-theme="dark"] .chip:hover{border-color:#27405C}
+  :root[data-theme="dark"] .chip:hover{color:var(--ink)}
+  :root[data-theme="dark"] .cart-item, :root[data-theme="dark"] .low-item{border-bottom-color:#17293F}
+  :root[data-theme="dark"] .cart-total{border-top-color:var(--border)}
+  :root[data-theme="dark"] .qty-ctrl button{background:var(--surface); color:var(--muted)}
+  :root[data-theme="dark"] .search-wrap .input{background:var(--surface)}
+  :root[data-theme="dark"] .install-icon{box-shadow:0 6px 16px rgba(0,0,0,.5)}
+  :root[data-theme="dark"] input::placeholder, :root[data-theme="dark"] textarea::placeholder{color:#6F84A3}
+  :root[data-theme="dark"] .product-card:hover{border-color:var(--accent)}
+  :root[data-theme="dark"] .product-card:hover{box-shadow:0 10px 26px rgba(0,0,0,.45)}
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%}
   body{
@@ -62,7 +149,7 @@
   .main{flex:1; min-width:0; display:flex; flex-direction:column}
   .topbar{
     position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between;
-    gap:16px; padding:16px 28px; background:rgba(250,246,240,.88); backdrop-filter:blur(10px);
+    gap:16px; padding:16px 28px; background:var(--topbar-bg); backdrop-filter:blur(16px) saturate(140%); -webkit-backdrop-filter:blur(16px) saturate(140%);
     border-bottom:1px solid var(--border);
   }
   .topbar h1{font-size:24px}
@@ -224,6 +311,18 @@
   .stat-strip .mini{background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:14px 16px}
   .mini .kpi-value{font-size:20px}
 
+  /* ---------- Segmented control & install card ---------- */
+  .seg{display:inline-flex; background:var(--neutral-soft); padding:4px; border-radius:13px; gap:4px; flex-wrap:wrap}
+  .seg-btn{border:none; background:transparent; padding:9px 20px; border-radius:10px; font-size:13.5px; font-weight:600; color:var(--muted); transition:.18s}
+  .seg-btn:hover{color:var(--ink)}
+  .seg-btn.active{background:var(--accent); color:#fff; box-shadow:0 4px 14px rgba(188,91,52,.32)}
+  .seg-btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .install-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .install-icon{width:46px; height:46px; border-radius:13px; overflow:hidden; flex-shrink:0; box-shadow:0 4px 12px rgba(33,26,21,.18)}
+  .install-icon img{width:100%; height:100%; display:block}
+  .install-txt{flex:1; min-width:150px}
+  .install-txt b{display:block; font-size:14.5px}
+
   /* ---------- Mobile bottom navigation · iOS glass ---------- */
   @property --notch-x{ syntax:'<percentage>'; inherits:true; initial-value:10% }
   @property --notch-r{ syntax:'<length>'; inherits:true; initial-value:31px }
@@ -239,28 +338,61 @@
     transition:--notch-x .42s cubic-bezier(.34,1.3,.5,1);
   }
   .mnav-glass{
-    position:absolute; inset:0; border-radius:26px;
-    background:linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,251,246,.58));
-    border:1px solid rgba(255,255,255,.8);
-    box-shadow:0 16px 38px rgba(33,26,21,.20), 0 2px 8px rgba(33,26,21,.07), inset 0 1px 0 rgba(255,255,255,.95);
-    -webkit-backdrop-filter:blur(24px) saturate(185%);
-    backdrop-filter:blur(24px) saturate(185%);
+    position:absolute; inset:0; border-radius:26px; overflow:hidden;
+    /* notch rim glow + frosted tint */
+    background:
+      radial-gradient(circle calc(var(--notch-r) + 9px) at var(--notch-x) -6px,
+        rgba(255,255,255,0) calc(var(--notch-r) - 1px),
+        var(--glass-ring) calc(var(--notch-r) + 1.5px),
+        rgba(255,255,255,0) calc(var(--notch-r) + 9px)),
+      linear-gradient(180deg, var(--glass-bg-1), var(--glass-bg-2));
+    border:1px solid var(--glass-border);
+    box-shadow:var(--glass-shadow),
+               inset 0 1px 0 var(--glass-sheen),
+               inset 0 -1px 0 rgba(255,255,255,.26),
+               inset 1px 0 0 rgba(255,255,255,.40);
+    -webkit-backdrop-filter:blur(52px) saturate(210%) brightness(1.07) contrast(1.04);
+    backdrop-filter:blur(52px) saturate(210%) brightness(1.07) contrast(1.04);
     -webkit-mask-image:radial-gradient(circle var(--notch-r) at var(--notch-x) -6px, rgba(0,0,0,0) calc(var(--notch-r) - 1.6px), #000 var(--notch-r));
     mask-image:radial-gradient(circle var(--notch-r) at var(--notch-x) -6px, rgba(0,0,0,0) calc(var(--notch-r) - 1.6px), #000 var(--notch-r));
   }
-  .mnav-glass::after{
+  /* specular streak — the diagonal light catching the pane */
+  .mnav-glass::before{
     content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-    background:linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,0) 46%);
+    background:
+      radial-gradient(96% 78% at 14% -32%, var(--glass-sheen), rgba(255,255,255,0) 64%),
+      linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,0) 26%),
+      linear-gradient(116deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 68%, rgba(255,255,255,.11) 100%);
+    opacity:.9;
+  }
+  /* frosted grain — glass without grain looks like plastic */
+  .mnav-glass::after{
+    content:''; position:absolute; inset:-2px; border-radius:inherit; pointer-events:none;
+    opacity:var(--glass-grain); mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");
+    background-size:140px 140px;
   }
   .mnav-bar.no-notch .mnav-glass{-webkit-mask-image:none; mask-image:none}
+  /* dark mode keeps the pane visibly glassy: brighter rim, cooler tint, deeper shadow */
+  :root[data-theme="dark"] .mnav-glass{
+    box-shadow:var(--glass-shadow),
+               inset 0 1px 0 rgba(190,220,255,.32),
+               inset 0 -1px 0 rgba(0,0,0,.55),
+               inset 1px 0 0 rgba(160,200,255,.16);
+    -webkit-backdrop-filter:blur(56px) saturate(200%) brightness(.92) contrast(1.06);
+    backdrop-filter:blur(56px) saturate(200%) brightness(.92) contrast(1.06);
+  }
+  :root[data-theme="dark"] .mnav-glass::before{opacity:.55}
+  :root[data-theme="dark"] .mnav-glass::after{mix-blend-mode:screen; opacity:.10}
   @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
-    .mnav-glass{background:rgba(255,252,247,.96)}
+    .mnav-glass{background:linear-gradient(180deg, rgba(255,252,247,.96), rgba(255,250,244,.92))}
+    :root[data-theme="dark"] .mnav-glass{background:linear-gradient(180deg, rgba(26,44,68,.97), rgba(10,20,34,.97))}
   }
   .mnav-items{position:relative; display:grid; grid-template-columns:repeat(5,1fr); height:100%}
   .mnav-item{
     position:relative; height:100%; border:none; background:none; padding:0 0 11px;
     display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px;
-    color:#8B7F72; -webkit-tap-highlight-color:transparent; transition:color .2s;
+    color:var(--mnav-label); -webkit-tap-highlight-color:transparent; transition:color .2s;
   }
   .mnav-item:active .mnav-ico{transform:scale(.86)}
   .mnav-ico{width:23px; height:23px; display:flex; transition:transform .3s cubic-bezier(.34,1.4,.5,1), opacity .16s}
@@ -272,12 +404,16 @@
     position:absolute; top:-6px; left:50%; width:52px; height:52px; border-radius:50%;
     transform:translate(-50%,-50%) scale(.55); opacity:0; pointer-events:none;
     display:flex; align-items:center; justify-content:center;
-    background:linear-gradient(168deg,#FFFFFF 30%,#FFF6EE);
-    border:1px solid rgba(255,255,255,.98);
-    box-shadow:0 12px 24px rgba(33,26,21,.17), 0 4px 9px rgba(33,26,21,.08), inset 0 1px 0 #fff;
+    background:linear-gradient(168deg,var(--mnav-orb-1) 26%,var(--mnav-orb-2));
+    border:1px solid var(--mnav-orb-border);
+    box-shadow:0 14px 30px rgba(33,26,21,.22), 0 4px 10px rgba(33,26,21,.10),
+               0 0 0 1px rgba(255,255,255,.45), inset 0 1px 0 #fff;
     transition:transform .44s cubic-bezier(.34,1.46,.5,1), opacity .16s ease;
   }
   .mnav-item.active .mnav-orb{opacity:1; transform:translate(-50%,-50%) scale(1); pointer-events:auto}
+  :root[data-theme="dark"] .mnav-orb{
+    box-shadow:0 16px 34px rgba(0,0,0,.58), 0 0 0 1px rgba(160,200,255,.22), inset 0 1px 0 rgba(220,235,255,.30);
+  }
   .mnav-orb-chip{
     width:36px; height:36px; border-radius:12px; display:flex; align-items:center; justify-content:center;
     background:linear-gradient(145deg, var(--o1,#BC5B34), var(--o2,#D9835B)); color:#fff;
@@ -551,7 +687,12 @@ const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', {day:
 const fmtDay = s => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short'});
 const fmt = n => DB.settings.currency + ' ' + Math.round(Number(n) || 0).toLocaleString('en-US');
 const fmtShort = n => { n = Math.round(n); if (Math.abs(n) >= 1e6) return (n/1e6).toFixed(1) + 'M'; if (Math.abs(n) >= 1e3) return (n/1e3).toFixed(1) + 'K'; return '' + n; };
-const CHART_COLORS = ['#BC5B34','#7A8B5C','#D9A441','#5B7B9A','#8A5A7D','#B08968','#4E7A3A','#C97B5A'];
+/* Read design tokens so charts follow the active theme */
+const cssVar = (name, fallback) => {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || fallback;
+};
+const chartColors = () => [1,2,3,4,5,6,7,8].map(i => cssVar('--cat-' + i, '#BC5B34'));
 
 /* ---------- Demo data ---------- */
 function seedData(){
@@ -599,7 +740,7 @@ function seedData(){
     {id:uid(), date:`${y}-${m}-15`, category:'Utilities', amount:45000,  note:'Internet'},
   ];
   return { products, sales, expenses,
-    settings:{ shopName:'Zuri Boutique', currency:'TSh', lowStock:5, supabaseUrl:'', supabaseKey:'' } };
+    settings:{ shopName:'Zuri Boutique', currency:'TSh', lowStock:5, supabaseUrl:'', supabaseKey:'', theme:'auto' } };
 }
 
 /* ---------- Database layer (local now, Supabase-ready later) ---------- */
@@ -692,9 +833,9 @@ function drawTrend(canvas){
   // gridlines + y labels
   for (let g = 0; g <= 4; g++){
     const y = padT + ch - (g/4) * ch;
-    ctx.strokeStyle = '#EFE6D8'; ctx.lineWidth = 1;
+    ctx.strokeStyle = cssVar('--chart-grid', '#EFE6D8'); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + cw, y); ctx.stroke();
-    ctx.fillStyle = '#A99B87'; ctx.textAlign = 'right';
+    ctx.fillStyle = cssVar('--chart-label', '#A99B87'); ctx.textAlign = 'right';
     ctx.fillText(fmtShort(max * g/4), padL - 8, y + 4);
   }
   const bw = cw / trendData.length;
@@ -702,10 +843,10 @@ function drawTrend(canvas){
     const bh = Math.max((d.value / max) * ch, d.value > 0 ? 4 : 0);
     const x = padL + i * bw + bw * 0.22, y = padT + ch - bh, ww = bw * 0.56;
     roundRectPath(ctx, x, y, ww, bh, 5);
-    ctx.fillStyle = i === trendHover ? '#A34A28' : '#BC5B34';
+    ctx.fillStyle = i === trendHover ? cssVar('--chart-bar-hover', '#A34A28') : cssVar('--chart-bar', '#BC5B34');
     ctx.fill();
     if (trendData.length <= 16 || i % 2 === 0){
-      ctx.fillStyle = '#A99B87'; ctx.textAlign = 'center';
+      ctx.fillStyle = cssVar('--chart-label', '#A99B87'); ctx.textAlign = 'center';
       ctx.fillText(d.label, padL + i * bw + bw/2, padT + ch + 18);
     }
   });
@@ -725,10 +866,10 @@ function drawDonut(canvas, parts){
     ctx.closePath(); ctx.fillStyle = p.color; ctx.fill();
     ang += sweep;
   });
-  ctx.fillStyle = '#211A15'; ctx.textAlign = 'center';
+  ctx.fillStyle = cssVar('--chart-ink', '#211A15'); ctx.textAlign = 'center';
   ctx.font = 'bold 17px Georgia, serif';
   ctx.fillText(fmtShort(total), cx, cy + 1);
-  ctx.font = '10.5px "Segoe UI", sans-serif'; ctx.fillStyle = '#8B7F72';
+  ctx.font = '10.5px "Segoe UI", sans-serif'; ctx.fillStyle = cssVar('--chart-label', '#8B7F72');
   ctx.fillText('TOTAL SALES', cx, cy + 17);
 }
 function bindTrendHover(canvas, tooltip){
@@ -838,7 +979,8 @@ function lastNDays(n){
 function categoryTotals(sales){
   const map = {};
   sales.forEach(s => s.items.forEach(i => { map[i.category] = (map[i.category] || 0) + i.qty * i.price; }));
-  return Object.entries(map).map(([label, value], i) => ({ label, value, color: CHART_COLORS[i % CHART_COLORS.length] }))
+  const palette = chartColors();
+  return Object.entries(map).map(([label, value], i) => ({ label, value, color: palette[i % palette.length] }))
     .sort((a,b) => b.value - a.value);
 }
 function topProducts(sales, n = 5){
@@ -878,14 +1020,14 @@ function renderDashboard(){
     </div>
     <div class="card kpi">
       <div class="kpi-top"><span class="kpi-label">Net Profit · This Month</span>
-        <span class="kpi-icon" style="background:#FBF3DC; color:var(--warn)">
+        <span class="kpi-icon" style="background:var(--warn-soft); color:var(--warn)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg></span></div>
       <div class="kpi-value" id="kpiProfit">0</div>
       <div class="kpi-sub">Margin ${t.margin.toFixed(1)}% after all costs</div>
     </div>
     <div class="card kpi">
       <div class="kpi-top"><span class="kpi-label">Stock Value</span>
-        <span class="kpi-icon" style="background:#E8EEF4; color:var(--blue)">
+        <span class="kpi-icon" style="background:var(--blue-soft); color:var(--blue)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span></div>
       <div class="kpi-value" id="kpiStock">0</div>
       <div class="kpi-sub">${totalUnits()} items in stock · ${DB.products.length} products</div>
@@ -1220,6 +1362,7 @@ function deleteProduct(id){
    EXPENSES (money usage)
    ============================================================ */
 function renderExpenses(){
+  const palette = chartColors();
   const mExp = monthExpenses();
   const t = totals(monthSales(), mExp);
   const byCat = {};
@@ -1257,7 +1400,7 @@ function renderExpenses(){
       ${catRows.length ? catRows.map(([cat, val], i) => `
         <div class="flow-row">
           <div class="flow-head"><span>${esc(cat)}</span><b>${fmt(val)}</b></div>
-          <div class="flow-bar"><div class="flow-fill" style="width:${(val/maxCat)*100}%; background:${CHART_COLORS[i % CHART_COLORS.length]}"></div></div>
+          <div class="flow-bar"><div class="flow-fill" style="width:${(val/maxCat)*100}%; background:${palette[i % palette.length]}"></div></div>
         </div>`).join('')
         : '<p class="muted small">No expenses this month.</p>'}
       <div class="note-box" style="margin-top:18px"><b>Tip:</b> keeping expenses below 30% of revenue leaves healthy room for profit and reinvestment in stock.</div>
@@ -1327,9 +1470,9 @@ function renderReports(){
 
   <div class="grid g-kpi" style="margin-bottom:18px">
     ${[['Total Revenue', t.revenue, 'var(--accent-soft)', 'var(--accent-dark)'],
-       ['Cost of Goods', t.cogs, '#F1EAE0', '#7A6C5C'],
-       ['Gross Profit', t.gross, '#E8EEF4', 'var(--blue)'],
-       ['Total Expenses', t.exp, '#FBF3DC', 'var(--warn)'],
+       ['Cost of Goods', t.cogs, 'var(--neutral-soft)', 'var(--neutral-ink)'],
+       ['Gross Profit', t.gross, 'var(--blue-soft)', 'var(--blue)'],
+       ['Total Expenses', t.exp, 'var(--warn-soft)', 'var(--warn)'],
        ['Net Profit', t.net, 'var(--ok-soft)', 'var(--ok)']]
       .map(([label2, val, bg, fg]) => `
       <div class="card kpi"><span class="kpi-label">${label2}</span>
@@ -1414,6 +1557,19 @@ function renderSettings(){
       </div>
 
       <div class="card">
+        <div class="card-head"><h3>Appearance</h3><span class="badge badge-accent">${themeLabel()}</span></div>
+        <p class="muted small" style="margin-bottom:14px">Deep-blue dark mode for late shifts. <b>Auto</b> follows your phone's own light/dark setting.</p>
+        <div class="seg" role="group" aria-label="Theme">
+          ${['auto','light','dark'].map(t => `<button type="button" class="seg-btn ${(s.theme || 'auto') === t ? 'active' : ''}" onclick="setTheme('${t}')">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Install app</h3>${installBadge()}</div>
+        ${installCardHTML()}
+      </div>
+
+      <div class="card">
         <div class="card-head"><h3>Database Connection</h3><span class="badge badge-warn">Demo mode</span></div>
         <p class="muted small" style="margin-bottom:14px">Right now the system saves data in this browser. When you're ready, paste your Supabase project URL and key here and the system will switch to your live database — no code changes needed.</p>
         <form onsubmit="saveDbSettings(event)">
@@ -1438,7 +1594,7 @@ function renderSettings(){
     <div class="span-4">
       <div class="card">
         <div class="card-head"><h3>How the system works</h3></div>
-        <div style="font-size:14px; line-height:1.75; color:#5C5145">
+        <div style="font-size:14px; line-height:1.75; color:var(--neutral-ink)">
           <p><b>1. Add products</b> in Inventory with cost price, selling price and stock quantity.</p>
           <p style="margin-top:8px"><b>2. Record sales</b> in Sales / POS — stock is deducted automatically and profit is calculated per sale.</p>
           <p style="margin-top:8px"><b>3. Track expenses</b> (rent, salaries, utilities…) so net profit is accurate.</p>
@@ -1474,7 +1630,116 @@ function exportAll(){
 function resetData(){
   confirmModal('Reset all data?', 'All products, sales and expenses will be replaced with fresh demo data.', () => {
     DB = seedData(); saveDB(); cart = {}; refreshBrand(); updateBadges();
+    applyTheme(DB.settings.theme);
     toast('Demo data restored'); showPage('dashboard');
+  });
+}
+
+/* ============================================================
+   THEME  (Auto / Light / Deep-blue Dark)
+   ============================================================ */
+const THEME_KEY = 'zuri_theme_v1';
+const THEME_META = { dark:'#070F1B', light:'#FAF6F0' };
+const SYSTEM_DARK = window.matchMedia('(prefers-color-scheme: dark)');
+
+function themePref(){ return DB.settings.theme || 'auto'; }
+function themeLabel(){
+  const p = themePref();
+  return p === 'dark' ? 'Dark' : p === 'light' ? 'Light' : 'Auto';
+}
+function isDarkNow(pref){
+  if (pref === 'dark') return true;
+  if (pref === 'light') return false;
+  return SYSTEM_DARK.matches;
+}
+function applyTheme(pref){
+  pref = pref || 'auto';
+  const dark = isDarkNow(pref);
+  const el = document.documentElement;
+  el.setAttribute('data-theme', dark ? 'dark' : 'light');
+  el.style.colorScheme = dark ? 'dark' : 'light';
+  const meta = $('#themeColorMeta');
+  if (meta) meta.setAttribute('content', dark ? THEME_META.dark : THEME_META.light);
+  try { localStorage.setItem(THEME_KEY, pref); } catch(e){}
+}
+function setTheme(pref){
+  DB.settings.theme = pref;
+  saveDB();
+  applyTheme(pref);
+  toast('Theme · ' + themeLabel());
+  if (currentPage === 'settings') renderSettings(); else showPage(currentPage);
+}
+SYSTEM_DARK.addEventListener && SYSTEM_DARK.addEventListener('change', () => {
+  if (themePref() === 'auto'){
+    applyTheme('auto');
+    if (currentPage !== 'settings') showPage(currentPage); else renderSettings();
+  }
+});
+
+/* ============================================================
+   INSTALLABLE APP (PWA)
+   ============================================================ */
+let deferredInstall = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches ||
+                            window.matchMedia('(display-mode: fullscreen)').matches ||
+                            window.navigator.standalone === true;
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function installState(){
+  if (isStandalone()) return 'installed';
+  if (deferredInstall) return 'ready';
+  if (isIOS()) return 'ios';
+  return 'manual';
+}
+function installBadge(){
+  const st = installState();
+  if (st === 'installed') return '<span class="badge badge-ok">Installed</span>';
+  if (st === 'ready') return '<span class="badge badge-accent">Ready to install</span>';
+  return '<span class="badge badge-neutral">Web app</span>';
+}
+function installCardHTML(){
+  const st = installState();
+  const icon = '<div class="install-icon"><img src="icons/icon-192.png" alt="Zuri Shop icon"></div>';
+  if (st === 'installed'){
+    return `<div class="install-row">${icon}<div class="install-txt"><b>You're using the installed app</b>
+      <span class="muted small">It opens full-screen from your home screen and keeps working offline.</span></div></div>`;
+  }
+  if (st === 'ready'){
+    return `<div class="install-row">${icon}<div class="install-txt"><b>Add Zuri Shop to this phone</b>
+      <span class="muted small">One tap — opens full-screen like a native app and works without internet.</span></div>
+      <button class="btn btn-primary" onclick="installApp()">Install app</button></div>`;
+  }
+  if (st === 'ios'){
+    return `<div class="install-row">${icon}<div class="install-txt"><b>Add to Home Screen on iPhone</b>
+      <span class="muted small">Open this page in <b>Safari</b>, tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</span></div></div>`;
+  }
+  return `<div class="install-row">${icon}<div class="install-txt"><b>Install this app</b>
+    <span class="muted small">Open your browser menu and choose <b>Install app</b> (or <b>Add to Home screen</b>).</span></div></div>`;
+}
+async function installApp(){
+  if (!deferredInstall){ toast(isIOS() ? 'Safari: Share → Add to Home Screen' : 'Browser menu → Install app'); return; }
+  try {
+    deferredInstall.prompt();
+    const choice = await deferredInstall.userChoice;
+    deferredInstall = null;
+    if (choice.outcome === 'accepted') toast('Installing Zuri Shop…');
+    doRender();
+  } catch(e){ toast('Install prompt unavailable', 'error'); }
+}
+function doRender(){ if (currentPage === 'settings') renderSettings(); else showPage(currentPage); }
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstall = e;
+  doRender();
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstall = null;
+  toast('Installed — open Zuri Shop from your home screen');
+  doRender();
+});
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
   });
 }
 
@@ -1482,9 +1747,14 @@ function resetData(){
    INIT
    ============================================================ */
 $('#todayPill').textContent = new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+let savedThemePref = null;
+try { savedThemePref = localStorage.getItem('zuri_theme_v1'); } catch(e){}
+DB.settings.theme = savedThemePref || DB.settings.theme || 'auto';
+applyTheme(DB.settings.theme);
 refreshBrand();
 updateBadges();
-showPage('dashboard');
+const bootPage = (location.hash || '').replace('#','');
+showPage(PAGE_META[bootPage] ? bootPage : 'dashboard');
 
 let resizeTimer;
 window.addEventListener('resize', () => {
