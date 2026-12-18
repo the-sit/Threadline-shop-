@@ -823,31 +823,83 @@ function roundRectPath(ctx, x, y, w, h, r){
   ctx.lineTo(x + w, y + h); ctx.closePath();
 }
 let trendData = [], trendHover = -1;
+/* Pick a round axis scale (1 / 2 / 2.5 / 5 × 10ⁿ) so gridline values read cleanly */
+function niceScale(peak, maxTicks){
+  const target = Math.max(peak, 1) * 1.06;
+  const exp = Math.floor(Math.log10(target));
+  const ladder = [1, 2, 2.5, 5];
+  let best = null;
+  for (let e = exp - 1; e <= exp + 1; e++){
+    for (const m of ladder){
+      const step = m * Math.pow(10, e);
+      const ticks = Math.ceil(target / step - 1e-9);
+      if (ticks < 2 || ticks > maxTicks) continue;
+      const span = ticks * step;
+      if (span < target) continue;
+      const score = span / target + Math.abs(ticks - 4) * 0.02;
+      if (!best || score < best.score) best = { step, ticks, span, score };
+    }
+  }
+  return best || { step: target / 4, ticks: 4, span: target, score: 0 };
+}
+const trimNum = v => Number.isInteger(v) ? String(v) : (Math.abs(v * 10 - Math.round(v * 10)) < 1e-9 ? v.toFixed(1) : v.toFixed(2));
+const fmtAxis = n => {
+  if (!n) return '0';
+  const a = Math.abs(n);
+  if (a >= 1e6) return trimNum(n / 1e6) + 'M';
+  if (a >= 1e3) return trimNum(n / 1e3) + 'K';
+  return trimNum(Math.round(n * 100) / 100);
+};
+
 function drawTrend(canvas){
   if (!canvas || !trendData.length) return;
   const { ctx, w, h } = fitCanvas(canvas);
-  const padL = 46, padR = 10, padT = 14, padB = 28;
-  const cw = w - padL - padR, ch = h - padT - padB;
-  const max = Math.max(...trendData.map(d => d.value), 1);
+  const padL = 46, padR = 14, padT = 14, padB = 30;
+  const cw = Math.max(w - padL - padR, 10);
+  const ch = Math.max(h - padT - padB, 10);
+  const peak = Math.max(...trendData.map(d => d.value), 0);
+  const empty = peak <= 0;                       // no sales yet — just a baseline
+  const { step, ticks, span } = empty ? { step: 0, ticks: 1, span: 1 } : niceScale(peak, 5);
   ctx.font = '11px "Segoe UI", sans-serif';
-  // gridlines + y labels
-  for (let g = 0; g <= 4; g++){
-    const y = padT + ch - (g/4) * ch;
+
+  // gridlines + round y labels
+  for (let g = 0; g <= (empty ? 0 : ticks); g++){
+    const y = padT + ch - (g / ticks) * ch;
     ctx.strokeStyle = cssVar('--chart-grid', '#EFE6D8'); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + cw, y); ctx.stroke();
     ctx.fillStyle = cssVar('--chart-label', '#A99B87'); ctx.textAlign = 'right';
-    ctx.fillText(fmtShort(max * g/4), padL - 8, y + 4);
+    ctx.fillText(fmtAxis(step * g), padL - 8, y + 4);
   }
+
   const bw = cw / trendData.length;
+  const n = trendData.length;
+
+  /* Date labels are measured, not guessed: keep only the ones that physically
+     fit, anchor the last one to "today", and drop the rest (fixes the pile-up
+     of "5 Dec 6 Dec 7 Dec…" on narrow phones). */
+  const widths = trendData.map(d => ctx.measureText(d.label).width);
+  const GAP = 14;
+  const keep = new Array(n).fill(false);
+  keep[n - 1] = true;                                  // today is always labelled
+  let limit = (padL + cw) - widths[n - 1] - GAP;       // right-aligned last label
+  for (let i = n - 2; i >= 0; i--){
+    const center = padL + i * bw + bw / 2;
+    const left = i === 0 ? padL : center - widths[i] / 2;   // first label hugs the axis
+    if (left + widths[i] <= limit){ keep[i] = true; limit = left - GAP; }
+  }
+
   trendData.forEach((d, i) => {
-    const bh = Math.max((d.value / max) * ch, d.value > 0 ? 4 : 0);
+    const bh = Math.max((d.value / span) * ch, d.value > 0 ? 4 : 0);
     const x = padL + i * bw + bw * 0.22, y = padT + ch - bh, ww = bw * 0.56;
     roundRectPath(ctx, x, y, ww, bh, 5);
     ctx.fillStyle = i === trendHover ? cssVar('--chart-bar-hover', '#A34A28') : cssVar('--chart-bar', '#BC5B34');
     ctx.fill();
-    if (trendData.length <= 16 || i % 2 === 0){
-      ctx.fillStyle = cssVar('--chart-label', '#A99B87'); ctx.textAlign = 'center';
-      ctx.fillText(d.label, padL + i * bw + bw/2, padT + ch + 18);
+
+    if (keep[i] || i === trendHover){
+      ctx.fillStyle = cssVar('--chart-label', '#A99B87');
+      ctx.textAlign = i === 0 ? 'left' : i === n - 1 ? 'right' : 'center';
+      const lx = i === 0 ? padL : i === n - 1 ? padL + cw : padL + i * bw + bw / 2;
+      ctx.fillText(d.label, lx, padT + ch + 18);
     }
   });
   canvas._geom = { padL, bw, cw };

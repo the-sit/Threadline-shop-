@@ -7,7 +7,7 @@ inventory/stock, expenses (money usage), and profit reports.
 
 | Page | What it does |
 |---|---|
-| **Dashboard** | Today's sales, monthly revenue, net profit, stock value, low-stock alerts, 14-day sales trend chart, sales by category, money-flow breakdown, recent sales, top products |
+| **Dashboard** | Today's sales, monthly revenue, net profit, stock value, low-stock alerts, 14-day sales trend chart (round axis values, and date labels that thin out automatically so they never overlap on a phone), sales by category, money-flow breakdown, recent sales, top products |
 | **Sales / POS** | Tap products to build a sale, choose payment method (Cash, M-Pesa, Tigo Pesa, Airtel Money, Card, Bank Transfer), complete the sale — stock is deducted automatically. Full sales history with per-sale profit; voiding a sale restores stock |
 | **Inventory** | All products with cost price, selling price, margin %, and **stock remaining**. Add/edit/delete products, restock in one click, filter by category and stock level |
 | **Expenses** | Record money usage: rent, salaries, utilities, transport, marketing, supplies… with a "where money goes" breakdown |
