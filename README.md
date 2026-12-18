@@ -14,12 +14,40 @@ inventory/stock, expenses (money usage), and profit reports.
 | **Reports** | This Month / Last 30 Days / All Time — revenue, cost of goods, gross profit, expenses, net profit, profit margin, daily performance, category performance, top products. Export any data as CSV |
 | **Settings** | Shop name, currency, low-stock threshold, database connection fields, JSON backup export, demo data reset |
 
+## Install it like an app (Android + iPhone)
+
+The shop manager is a full **PWA**, so it can live on the phone's home screen and
+run offline:
+
+- **Android / Chrome** — open the site, then use the **Install app** card in
+  *Settings* (or the browser's own install prompt). It launches full-screen with
+  no address bar and keeps working without internet.
+- **iPhone / Safari** — open the site in Safari, tap **Share → Add to Home
+  Screen**. It then opens full-screen like a native app.
+- Data still lives in the browser, so the installed app keeps your shop data.
+
+What makes it installable: `manifest.webmanifest` (standalone display, themed
+splash, 192/512 + maskable icons, quick shortcuts to *New sale* and *Stock*), a
+service worker (`sw.js`) that caches the app shell for offline use, the iOS meta
+tags and `apple-touch-icon`, and HTTPS (GitHub Pages provides it).
+
+## Dark mode
+
+A **deep-blue dark theme** sits on top of the same design tokens:
+
+- **Auto / Light / Dark** switch in *Settings → Appearance*; **Auto** follows the
+  phone's system setting and re-applies live when the system flips.
+- The choice is saved and applied **before the first paint**, so there is no
+  white flash on launch, and the phone's status bar (`theme-color`) matches.
+- Charts, tables, badges, modals and the glass nav all read their colours from
+  the active theme — nothing is hard-coded to the light palette.
+
 ## Mobile experience
 
 On phones the sidebar is replaced by a floating **iOS-style glass navigation bar**
 that sits above the content:
 
-- Frosted-glass pill (`backdrop-filter: blur + saturate`), hairline highlight and soft drop shadow
+- **Liquid-glass pill** — `blur(52px) saturate(210%)` so content visibly melts behind it, a specular streak, a bright rim, frosted grain, and a luminous edge around the notch (deeper `blur(56px)` and a blue-tinted pane in dark mode)
 - Five tabs — **Home · Sell · Stock · Expenses · Reports** — each with its own gradient tint from the shop palette
 - The active tab lifts into a white circle that pops out of the bar, while the glass is masked so a matching notch opens around it (the notch slides between tabs)
 - Stock tab carries a low-stock badge that rides onto the active orb
@@ -56,3 +84,7 @@ cloud storage with no code changes needed.
 ## Files
 
 - `index.html` — the entire system (UI, charts, logic) in one self-contained file
+- `manifest.webmanifest` — PWA manifest: name, icons, standalone display, shortcuts
+- `sw.js` — service worker: offline shell (network-first pages, cached assets)
+- `icons/` — app icons (192, 512, maskable, Apple touch icon, favicon)
+- `.github/workflows/static.yml` — deploys the repo to GitHub Pages on every push to `main`
