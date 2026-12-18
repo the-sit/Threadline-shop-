@@ -26,7 +26,7 @@ run offline:
   Screen**. It then opens full-screen like a native app.
 - Data still lives in the browser, so the installed app keeps your shop data.
 
-What makes it installable: `manifest.webmanifest` (standalone display, themed
+What makes it installable: `manifest.json` (standalone display, themed
 splash, 192/512 + maskable icons, quick shortcuts to *New sale* and *Stock*), a
 service worker (`sw.js`) that caches the app shell for offline use, the iOS meta
 tags and `apple-touch-icon`, and HTTPS (GitHub Pages provides it).
@@ -84,7 +84,7 @@ cloud storage with no code changes needed.
 ## Files
 
 - `index.html` — the entire system (UI, charts, logic) in one self-contained file
-- `manifest.webmanifest` — PWA manifest: name, icons, standalone display, shortcuts
+- `manifest.json` — PWA manifest: name, icons, standalone display, shortcuts
 - `sw.js` — service worker: offline shell (network-first pages, cached assets)
 - `icons/` — app icons (192, 512, maskable, Apple touch icon, favicon)
 - `.github/workflows/static.yml` — deploys the repo to GitHub Pages on every push to `main`
